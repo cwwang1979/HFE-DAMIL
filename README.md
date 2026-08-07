@@ -82,12 +82,12 @@ export HF_TOKEN='your_huggingface_token'
 
 For TCGA .svs files, run:
 ```
-CUDA_VISIBLE_DEVICES=0,1 python extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --aug_intensity_threshold 0.67 --aug_std_threshold 0.2 --slide_ext .svs
+CUDA_VISIBLE_DEVICES=0 python extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --aug_intensity_threshold 0.67 --aug_std_threshold 0.2 --slide_ext .svs
 ```
 
 For TSGH .ndpi files, run:
 ```
-CUDA_VISIBLE_DEVICES=0,1 python extract_features.py --slide_ext .ndpi
+CUDA_VISIBLE_DEVICES=0 python extract_features.py --slide_ext .ndpi
 ```
 
 The outcome will be generated in a folder called 'DATA_FEATURES/' like the following structure.
@@ -116,6 +116,8 @@ Example CSV files:
 | slide_2 | slide_2 | 0 |
 | slide_3 | slide_3 | 1 |
 | slide_4 | slide_4 | 0 |
+
+
 
 
 ## Training
@@ -168,11 +170,11 @@ DATA_FEATURES/
         └── slide_n.pt
 ```
 
-For training, look under `main.py`:
+To train model1 for the first layer of the proposed hierarchical structure, set the CSV directory in the block below before executing the following command:
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_model1_train.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -182,14 +184,36 @@ if args.task == 'dummy_mtl_concat':
                             patient_strat= False)
 ```
 
-To train the model for mutation detection on the TCGA dataset, run the following command:
+run the following command:
 ```
-CUDA_VISIBLE_DEVICES=0,1 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results --exp_code HFE_DAMIL_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model1_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
 ```
+
+
+
+To train model2 for the second layer of the proposed hierarchical structure, set the CSV directory in the block below before executing the following command:
+```
+if args.task == 'dummy_mtl_concat':
+    args.n_classes=2
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_model2_train.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            seed = args.seed, 
+                            print_info = True,
+                            label_dicts = [{0:0, 1:1}],
+                            label_cols = ['label'],
+                            patient_strat= False)
+```
+
+run the following command:
+```
+CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model2_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+```
+
 
 To train the model for mutation detection and subtype classification using TSGH dataset, run the following command:
 ```
-CUDA_VISIBLE_DEVICES=0,1 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results  --exp_code HFE_DAMIL_XXXX_fX --k 10
+CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH  --exp_code HFE_DAMIL_XXXX_fX --k 10
 ```
 
 ## Inference
@@ -224,9 +248,9 @@ dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
 
 ```
 
-To run inference with the proposed hierarchical structure, verify that model1 and model2 are placed in the `results/` directory before executing the following command:
+To run inference with the proposed hierarchical structure, verify that model1 and model2 are placed in the `results/TCGA` or `results/TSGH`  directory before executing the following command:
 ```
-CUDA_VISIBLE_DEVICES=0 python inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/model1 --second_model_dir ./results/model2 --save_dir EVAL/EVAL_HFE_DAMIL_XXXX_Xf_X --model_selection val_loss --top_m1 5 --top_m2 1 --m1_neg_threshold 0.996 --k 10
+python inference.py
 ```
 
 The predictions and runtime report will be saved under `EVAL/`.
