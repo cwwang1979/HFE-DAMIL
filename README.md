@@ -36,7 +36,7 @@ Store the whole slide image in ./DATA
 ```
 Run the following command in the terminal:
 ```
-python create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv --seg --patch --stitch
+python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv --seg --patch --stitch
 ```
 
 The outcome will be generated in a folder called 'DATA_PATCHES/'. This folder will contain the masks and stitches in.jpg and the patch coordinates will be saved in HDF5 files (.h5) with the following structure.
@@ -68,7 +68,7 @@ Extract and consolidate positive slides (`label == '1'`) from the 3-fold trainin
 
 Run the following command in the terminal:
 ```
-python generate_pos_main_list.py -o label/positive_main_list.csv
+python 02_generate_pos_main_list.py -o label/positive_main_list.csv
 ```
 
 #### 3. Feature Extraction
@@ -82,12 +82,12 @@ export HF_TOKEN='your_huggingface_token'
 
 For TCGA .svs files, run:
 ```
-CUDA_VISIBLE_DEVICES=0 python extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --aug_intensity_threshold 0.67 --aug_std_threshold 0.2 --slide_ext .svs
+CUDA_VISIBLE_DEVICES=0 python 03_extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --aug_intensity_threshold 0.67 --aug_std_threshold 0.2 --slide_ext .svs
 ```
 
 For TSGH .ndpi files, run:
 ```
-CUDA_VISIBLE_DEVICES=0 python extract_features.py --slide_ext .ndpi
+CUDA_VISIBLE_DEVICES=0 python 03_extract_features.py --slide_ext .ndpi
 ```
 
 The outcome will be generated in a folder called 'DATA_FEATURES/' like the following structure.
@@ -122,7 +122,7 @@ Example CSV files:
 
 ## Training
 #### Preparing Training Splits
-To create training and validation splits from the training list, run `create_splits.py`. This will automatically create the 10-fold split CSV files and save them in the ./SPLIT directory.
+To create training and validation splits from the training list, run `04_create_splits.py`. This will automatically create the 10-fold split CSV files and save them in the ./SPLIT directory.
 
 
 The input CSV lists should be arranged as:
@@ -143,7 +143,7 @@ There should be `slide_id,case_id,label` on each CSV line.
 
 In the terminal run:
 ```
-python create_splits.py --task dummy_mtl_concat --seed 1 --k 10
+python 04_create_splits.py --task dummy_mtl_concat --seed 1 --k 10
 ```
 
 The output of 10-fold split for the training and validation sets, is structured as follows:
@@ -157,7 +157,7 @@ SPLIT/{DATASET_NAME}/
 ```
 
 #### Training
-Open `main.py` and modify the relevant code using the training CSV directory. Although the feature directory, result directory, split directory, and experiment code are setup by the command-line arguments, the training CSV path needs to be changed directly in `main.py` before training.
+Open `05_main.py` and modify the relevant code using the training CSV directory. Although the feature directory, result directory, split directory, and experiment code are setup by the command-line arguments, the training CSV path needs to be changed directly in `05_main.py` before training.
 
 The feature files need to be arranged below:
 ```
@@ -186,10 +186,8 @@ if args.task == 'dummy_mtl_concat':
 
 run the following command:
 ```
-CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model1_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model1_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
 ```
-
-
 
 To train model2 for the second layer of the proposed hierarchical structure, set the CSV directory in the block below before executing the following command:
 ```
@@ -207,13 +205,13 @@ if args.task == 'dummy_mtl_concat':
 
 run the following command:
 ```
-CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model2_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model2_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
 ```
 
 
 To train the model for mutation detection and subtype classification using TSGH dataset, run the following command:
 ```
-CUDA_VISIBLE_DEVICES=0 python main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH  --exp_code HFE_DAMIL_XXXX_fX --k 10
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH  --exp_code HFE_DAMIL_XXXX_fX --k 10
 ```
 
 ## Inference
@@ -236,7 +234,7 @@ Example testing CSV files:
 | slide_3 | slide_3 | 1 |
 | slide_4 | slide_4 | 0 |
 
-Before running inference, ensure the `label_cols` and `label_dicts` in `inference.py` are consistent with the trained model and testing CSV.
+Before running inference, ensure the `label_cols` and `label_dicts` in `06_inference.py` are consistent with the trained model and testing CSV.
 ```
 dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
@@ -250,7 +248,7 @@ dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
 
 To run inference with the proposed hierarchical structure, verify that model1 and model2 are placed in the `results/TCGA` or `results/TSGH`  directory before executing the following command:
 ```
-python inference.py
+python 06_inference.py
 ```
 
 The predictions and runtime report will be saved under `EVAL/`.
