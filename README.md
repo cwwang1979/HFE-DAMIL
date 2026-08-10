@@ -5,7 +5,7 @@ Chao, TK., Wu, TK., Huang, SE., Liang, CH., Perng, CL. and Wang, CW. (Under subm
 
 ## Setup
 
-#### Requirements
+### Requirements
 - Linux Ubuntu 24.04
 - NVIDIA GPU (Tested on a single NVIDIA GeForce RTX 5080)
 - RAM >= 64 GB
@@ -21,10 +21,11 @@ pip install -r requirements.txt
 
 Use the project root directory to execute each of the instructions listed below.
 
-#### Download
-The zip file contains models, an execution file, and a configuration file. (The password to unzip the file can be found in the manuscript's code availability section.) Please refer to the instructions below.
+### Download
+Execution file, configuration file, and models can be downloaded from the [zip](https://drive.google.com/file/d/1z24QqqyC6-8rjLcMtHFEklIGTlruAQpA/view?usp=sharing) file. (Please see the code availability section in the manuscript for the password to decompress the file.) Please refer to the following instructions.
 
-#### 1. Foreground Segmentation and Patching
+
+## 1. Foreground Segmentation and Patching
 
 Store the whole slide image in ./DATA
 ```
@@ -63,7 +64,7 @@ DATA_PATCHES/
 └── process_list_autogen.csv
 ```
 
-#### 2. Preparing the positive sample list
+## 2. Preparing the positive sample list
 Extract and consolidate positive slides (`label == '1'`) from the 3-fold training lists into a master CSV file. This master list is used for positive-only data augmentation during feature extraction.
 
 Run the following command in the terminal:
@@ -71,7 +72,7 @@ Run the following command in the terminal:
 python 02_generate_pos_main_list.py -o label/positive_main_list.csv
 ```
 
-#### 3. Feature Extraction
+## 3. Feature Extraction
 
 From the HuggingFace model page, request access to the UNI model weights: <https://huggingface.co/mahmoodlab/UNI>
 
@@ -106,7 +107,7 @@ DATA_FEATURES/
         │       ⋮
         └── slide_n.pt
 ```
-#### 4. Training and Testing List
+## 4. Training and Testing List
 Create the training and testing lists with file labels and save them in the ./LIST directory. HFE-DAMIL was evaluated on two independent datasets totaling 2,023 WSIs, consisting of 927 slides from TSGH (for mutation detection and subtype classification) and 1,096 public WSIs from TCGA (as an external multi-center validation dataset for mutation detection).
 
 Example CSV files:
@@ -121,7 +122,7 @@ Example CSV files:
 
 
 ## Training
-#### Preparing Training Splits
+### Preparing Training Splits
 To create training and validation splits from the training list, run `04_create_splits.py`. This will automatically create the 10-fold split CSV files and save them in the ./SPLIT directory.
 
 
@@ -156,7 +157,7 @@ SPLIT/{DATASET_NAME}/
     └── splits_9.csv
 ```
 
-#### Training
+### Training
 Open `05_main.py` and modify the relevant code using the training CSV directory. Although the feature directory, result directory, split directory, and experiment code are setup by the command-line arguments, the training CSV path needs to be changed directly in `05_main.py` before training.
 
 The feature files need to be arranged below:
@@ -247,6 +248,13 @@ dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
 ```
 
 To run inference with the proposed hierarchical structure, verify that model1 and model2 are placed in the `results/TCGA` or `results/TSGH`  directory before executing the following command:
+
+TCGA EGFR mutation detection using the top 5 models for first-layer and top 1 model for second-layer :
+```
+python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TCGA/HFE_DAMIL_TCGA_EGFR_mutation_detection_model1_3f_1 --second_model_dir ./results/TCGA/HFE_DAMIL_TCGA_EGFR_mutation_detection_model2_3f_1 --save_dir EVAL/EVAL_HFE_DAMIL_TCGA_EGFR_mutation_detection_3f_1 --model_selection val_loss --top_m1 5 --top_m2 1 --k 10
+```
+
+If no command-line arguments are provided, `06_inference.py` uses the defaults defined in the script:
 ```
 python 06_inference.py
 ```
