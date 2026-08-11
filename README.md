@@ -164,7 +164,7 @@ The following setting is intended for training first-layer model for EGFR mutati
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_first_layer_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/TCGA_DATA_train_first_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -182,7 +182,7 @@ The following setting is intended for training second-layer model for EGFR mutat
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_second_layer_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/TCGA_DATA_train_second_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -200,7 +200,7 @@ The following setting is intended for training first-layer model for EGFR mutati
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_first_layer_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/TSGH_DATA_train_first_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -218,7 +218,7 @@ The following setting is intended for training second-layer model for EGFR mutat
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_second_layer_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/TSGH_DATA_train_second_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -236,7 +236,7 @@ The following setting is intended for training third-layer model for Treatment-O
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_third_layer_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/TSGH_DATA_train_third_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -264,7 +264,7 @@ The testing list should be a CSV file with the following columns:
 
 Before running inference, ensure the `label_cols` and `label_dicts` in `06_inference.py` are consistent with the trained model and testing CSV. The following setting is intended to run inference using the first- and second-layer models for EGFR mutation detection on TCGA dataset.
 ```
-dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_first_layer_test.csv',
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/TCGA_DATA_test_first_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             print_info = False, 
@@ -281,7 +281,7 @@ python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir .
 
 For the TSGH dataset, use the following settings to run inference with the first- and second-layer models for EGFR mutation detection.
 ```
-dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_first_layer_test.csv',
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/TSGH_DATA_test_first_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             print_info = False, 
@@ -298,7 +298,7 @@ python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir .
 
 For the TSGH dataset, use the following settings to run inference with the third-layer models for Treatment-Oriented Molecular Subtype Classification.
 ```
-dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_third_layer_test.csv',
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/TSGH_DATA_test_third_layer.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             print_info = False, 
