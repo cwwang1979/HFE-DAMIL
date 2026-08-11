@@ -123,7 +123,7 @@ Example CSV files:
 
 ## Training
 ### Preparing Training Splits
-To create training and validation splits from the training list, run `04_create_splits.py`. This will automatically create the 10-fold split CSV files and save them in the ./SPLIT directory.
+To create training and validation splits from the training list, run `04_create_splits.py`. This will automatically create the N-fold split CSV files and save them in the ./SPLIT directory.
 
 
 The input CSV lists should be arranged as:
@@ -144,38 +144,103 @@ There should be `slide_id,case_id,label` on each CSV line.
 
 In the terminal run:
 ```
-python 04_create_splits.py --task dummy_mtl_concat --seed 1 --k 10
+python 04_create_splits.py --task dummy_mtl_concat --seed 1 --k N
 ```
 
-The output of 10-fold split for the training and validation sets, is structured as follows:
+The output of N-fold split for the training and validation sets, is structured as follows:
 ```
 SPLIT/{DATASET_NAME}/
 └── {SPLIT_PREFIX}_3f_1/
     ├── splits_0.csv
     ├── splits_1.csv
     │       ...
-    └── splits_9.csv
+    └── splits_N.csv
 ```
 
 ### Training
-Open `05_main.py` and modify the relevant code using the training CSV directory. Although the feature directory, result directory, split directory, and experiment code are setup by the command-line arguments, the training CSV path needs to be changed directly in `05_main.py` before training.
+Modify the training CSV path directly in `05_main.py` before starting the training process.
 
-The feature files need to be arranged below:
-```
-DATA_FEATURES/
-└── Features_uni/
-    └── pt_files/
-        ├── slide_1.pt
-        ├── slide_2.pt
-        │       ⋮
-        └── slide_n.pt
-```
+#### Using TCGA dataset for training first and second layers models
 
-To train model1 for the first layer of the proposed hierarchical structure, set the CSV directory in the block below before executing the following command:
+The following setting is intended for training first-layer model for EGFR mutation detection on TCGA dataset.
 ```
 if args.task == 'dummy_mtl_concat':
     args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_model1_train.csv',
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_first_layer_train.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            seed = args.seed, 
+                            print_info = True,
+                            label_dicts = [{0:0, 1:1}],
+                            label_cols = ['label'],
+                            patient_strat= False)
+```
+Run the following command to train the N folds first-layer model.
+```
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_first_layer_XXXX_fX --k N --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+```
+
+The following setting is intended for training second-layer model for EGFR mutation detection on TCGA dataset.
+```
+if args.task == 'dummy_mtl_concat':
+    args.n_classes=2
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_second_layer_train.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            seed = args.seed, 
+                            print_info = True,
+                            label_dicts = [{0:0, 1:1}],
+                            label_cols = ['label'],
+                            patient_strat= False)
+```
+Run the following command to train the N folds second-layer model.
+```
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_second_layer_XXXX_fX --k N --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
+```
+
+#### Use the TSGH dataset to train the first- through third-layer models
+
+The following setting is intended for training first-layer model for EGFR mutation detection on TSGH dataset.
+```
+if args.task == 'dummy_mtl_concat':
+    args.n_classes=2
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_first_layer_train.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            seed = args.seed, 
+                            print_info = True,
+                            label_dicts = [{0:0, 1:1}],
+                            label_cols = ['label'],
+                            patient_strat= False)
+```
+Run the following command to train the N folds first-layer model.
+```
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH --exp_code HFE_DAMIL_first_layer_XXXX_fX --k N
+```
+
+The following setting is intended for training second-layer model for EGFR mutation detection on TSGH dataset.
+```
+if args.task == 'dummy_mtl_concat':
+    args.n_classes=2
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_second_layer_train.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            seed = args.seed, 
+                            print_info = True,
+                            label_dicts = [{0:0, 1:1}],
+                            label_cols = ['label'],
+                            patient_strat= False)
+```
+Run the following command to train the N folds second-layer model.
+```
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH --exp_code HFE_DAMIL_second_layer_XXXX_fX --k N
+```
+
+The following setting is intended for training third-layer model for Treatment-Oriented Molecular Subtype Classification on TSGH dataset.
+```
+if args.task == 'dummy_mtl_concat':
+    args.n_classes=2
+    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_third_layer_train.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             seed = args.seed, 
@@ -185,49 +250,15 @@ if args.task == 'dummy_mtl_concat':
                             patient_strat= False)
 ```
 
-run the following command:
+Run the following command to train the N folds third-layer model.
 ```
-CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model1_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
-```
-
-To train model2 for the second layer of the proposed hierarchical structure, set the CSV directory in the block below before executing the following command:
-```
-if args.task == 'dummy_mtl_concat':
-    args.n_classes=2
-    dataset = Generic_MIL_MTL_Dataset(csv_path ='./LIST/DATA_model2_train.csv',
-                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
-                            shuffle = False, 
-                            seed = args.seed, 
-                            print_info = True,
-                            label_dicts = [{0:0, 1:1}],
-                            label_cols = ['label'],
-                            patient_strat= False)
+CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH --exp_code HFE_DAMIL_third_layer_XXXX_fX --k N
 ```
 
-run the following command:
-```
-CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_model2_XXXX_fX --k 10 --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
-```
-
-
-To train the model for mutation detection and subtype classification using TSGH dataset, run the following command:
-```
-CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TSGH  --exp_code HFE_DAMIL_XXXX_fX --k 10
-```
 
 ## Inference
-The feature files need to be arranged below:
-```
-DATA_FEATURES/
-└── Features_uni/
-    └── pt_files/
-        ├── slide_1.pt
-        ├── slide_2.pt
-        │       ⋮
-        └── slide_n.pt
-```
 
-Example testing CSV files:
+The testing list should be a CSV file with the following columns:
 | slide_id | case_id | label |
 | :---: | :---: | :---: |
 | slide_1 | slide_1 | 1 |
@@ -235,9 +266,9 @@ Example testing CSV files:
 | slide_3 | slide_3 | 1 |
 | slide_4 | slide_4 | 0 |
 
-Before running inference, ensure the `label_cols` and `label_dicts` in `06_inference.py` are consistent with the trained model and testing CSV.
+Before running inference, ensure the `label_cols` and `label_dicts` in `06_inference.py` are consistent with the trained model and testing CSV. The following setting is intended to run inference using the first- and second-layer models for EGFR mutation detection on TCGA dataset.
 ```
-dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_first_layer_test.csv',
                             data_dir= os.path.join(args.data_root_dir,'pt_files'),
                             shuffle = False, 
                             print_info = False, 
@@ -247,12 +278,45 @@ dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_test.csv',
 
 ```
 
-To run inference with the proposed hierarchical structure, verify that model1 and model2 are placed in the `results/TCGA` or `results/TSGH`  directory before executing the following command:
+To generate predictions for EGFR mutation detection on the TCGA dataset using the top 5 first-layer models and the top 1 second-layer model:
+```
+python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TCGA/HFE_DAMIL_first_layer_XXXX_fX --second_model_dir ./results/TCGA/HFE_DAMIL_second_layer_XXXX_fX --save_dir EVAL/EVAL_HFE_DAMIL_TCGA_EGFR_mutation_detection_Xf_X --model_selection val_loss --top_m1 5 --top_m2 1
+```
 
-TCGA EGFR mutation detection using the top 5 models for first-layer and top 1 model for second-layer :
+For the TSGH dataset, use the following settings to run inference with the first- and second-layer models for EGFR mutation detection.
 ```
-python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TCGA/HFE_DAMIL_TCGA_EGFR_mutation_detection_model1_3f_1 --second_model_dir ./results/TCGA/HFE_DAMIL_TCGA_EGFR_mutation_detection_model2_3f_1 --save_dir EVAL/EVAL_HFE_DAMIL_TCGA_EGFR_mutation_detection_3f_1 --model_selection val_loss --top_m1 5 --top_m2 1 --k 10
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_first_layer_test.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            print_info = False, 
+                            label_dicts = [{0:0, 1:1}], 
+                            label_cols = ['label'], 
+                            patient_strat= False)
+
 ```
+
+To generate predictions for EGFR mutation detection on the TSGH dataset using the top 10 first-layer models and the top 10 second-layer model:
+```
+python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TSGH/HFE_DAMIL_first_layer_XXXX_fX --second_model_dir ./results/TSGH/HFE_DAMIL_second_layer_XXXX_fX --save_dir EVAL/EVAL_HFE_DAMIL_TSGH_EGFR_mutation_detection_Xf_X --model_selection val_loss --top_m1 10 --top_m2 10
+```
+
+For the TSGH dataset, use the following settings to run inference with the third-layer models for Treatment-Oriented Molecular Subtype Classification.
+```
+dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/DATA_third_layer_test.csv',
+                            data_dir= os.path.join(args.data_root_dir,'pt_files'),
+                            shuffle = False, 
+                            print_info = False, 
+                            label_dicts = [{0:0, 1:1}], 
+                            label_cols = ['label'], 
+                            patient_strat= False)
+
+```
+
+To generate predictions for Treatment-Oriented Molecular Subtype Classification on the TSGH dataset using the top 3 third-layer model:
+```
+python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TSGH/HFE_DAMIL_third_layer_XXXX_fX --save_dir EVAL/EVAL_HFE_DAMIL_TSGH_EGFR_subtype_classification_Xf_X --model_selection val_loss --top_m1 3
+```
+
 
 If no command-line arguments are provided, `06_inference.py` uses the defaults defined in the script:
 ```
