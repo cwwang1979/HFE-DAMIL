@@ -147,7 +147,7 @@ In the terminal run:
 python 04_create_splits.py --task dummy_mtl_concat --seed 1 --k N
 ```
 
-The output of N-fold split for the training and validation sets, is structured as follows:
+The output of the N folds split for the training and validation sets, is structured as follows:
 ```
 SPLIT/{DATASET_NAME}/
 └── {SPLIT_PREFIX}_3f_1/
