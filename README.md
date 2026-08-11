@@ -160,8 +160,6 @@ SPLIT/{DATASET_NAME}/
 ### Training
 Modify the training CSV path directly in `05_main.py` before starting the training process.
 
-#### Using TCGA dataset for training first and second layers models
-
 The following setting is intended for training first-layer model for EGFR mutation detection on TCGA dataset.
 ```
 if args.task == 'dummy_mtl_concat':
@@ -197,8 +195,6 @@ Run the following command to train the N folds second-layer model.
 ```
 CUDA_VISIBLE_DEVICES=0 python 05_main.py --data_root_dir DATA_FEATURES/Features_uni --results_dir results/TCGA --exp_code HFE_DAMIL_second_layer_XXXX_fX --k N --resume_dir Base_Model/Base_model_TCGA_EGFR_mutation_detection
 ```
-
-#### Use the TSGH dataset to train the first- through third-layer models
 
 The following setting is intended for training first-layer model for EGFR mutation detection on TSGH dataset.
 ```
