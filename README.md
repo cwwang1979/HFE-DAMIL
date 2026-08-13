@@ -35,9 +35,14 @@ Store the whole slide image in ./DATA
 │        ⋮
 └── slide_n.svs
 ```
-Run the following command in the terminal:
+For TCGA dataset, run the following command in the terminal:
 ```
-python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv --seg --patch --stitch
+python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv
+```
+
+For TSGH dataset, run the following command in the terminal:
+```
+python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv
 ```
 
 The outcome will be generated in a folder called 'DATA_PATCHES/'. This folder will contain the masks and stitches in.jpg and the patch coordinates will be saved in HDF5 files (.h5) with the following structure.
