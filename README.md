@@ -35,9 +35,9 @@ Store the whole slide image in ./DATA
 │        ⋮
 └── slide_n.svs
 ```
-For TCGA dataset, run the following command in the terminal:
+For the TCGA dataset, to rapidly localize informative foreground tissue on WSIs while excluding marker artifacts and background noise using the Adaptive Data Filtering Strategy (ADFS), run the following command in the terminal:
 ```
-python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv
+python 01_create_patches.py --source DATA --save_dir DATA_PATCHES --patch_size 224 --preset histopathology.csv --use_mean_std_filter True --intensity_threshold 171 --std_threshold 51
 ```
 
 For TSGH dataset, run the following command in the terminal:
@@ -88,7 +88,7 @@ export HF_TOKEN='your_huggingface_token'
 
 For TCGA .svs files, run:
 ```
-CUDA_VISIBLE_DEVICES=0 python 03_extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --aug_intensity_threshold 0.67 --aug_std_threshold 0.2 --slide_ext .svs
+CUDA_VISIBLE_DEVICES=0 python 03_extract_features.py --onlyPOS_augmentation --num_aug_runs 7 --slide_ext .svs
 ```
 
 For TSGH .ndpi files, run:
@@ -279,9 +279,9 @@ dataset = Generic_MIL_MTL_Dataset(csv_path = './LIST/TCGA_DATA_test_first_layer.
 
 ```
 
-To generate predictions for EGFR mutation detection on the TCGA dataset using the top 5 first-layer models and the top 1 second-layer model:
+To generate predictions for EGFR mutation detection on the TCGA dataset using the top 3 first-layer models and the top 7 second-layer model:
 ```
-python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TCGA/HFE_DAMIL_first_layer_XXXX_fX --second_model_dir ./results/TCGA/HFE_DAMIL_second_layer_XXXX_fX --save_dir EVAL/EVAL_HFE_DAMIL_TCGA_EGFR_mutation_detection_Xf_X --model_selection val_loss --top_m1 5 --top_m2 1
+python 06_inference.py --data_root_dir DATA_FEATURES/Features_uni --models_dir ./results/TCGA/HFE_DAMIL_first_layer_XXXX_fX --second_model_dir ./results/TCGA/HFE_DAMIL_second_layer_XXXX_fX --save_dir EVAL/EVAL_HFE_DAMIL_TCGA_EGFR_mutation_detection_Xf_X --model_selection val_loss --top_m1 3 --top_m2 7
 ```
 
 For the TSGH dataset, use the following settings to run inference with the first- and second-layer models for EGFR mutation detection.
