@@ -25,7 +25,7 @@ Use the project root directory to execute each of the instructions listed below.
 Execution file, configuration file, and models can be downloaded from the [zip](https://drive.google.com/file/d/1z24QqqyC6-8rjLcMtHFEklIGTlruAQpA/view?usp=sharing) file. (Please see the code availability section in the manuscript for the password to decompress the file.) Please refer to the following instructions.
 
 
-## 1. Foreground Segmentation and Patching
+## 1. Foreground Segmentation and Patch Selection
 
 Store the whole slide image in ./DATA
 ```
