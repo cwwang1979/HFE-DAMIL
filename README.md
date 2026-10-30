@@ -1,4 +1,6 @@
 # HFE-DAMIL
+https://github.com/cwwang1979/HFE-DAMIL/
+
 ## Associated Publications (Please cite the paper if you are using any part of this study.)
 
 Chao, TK., Huang, SE., Liang, CH., Wu, TK., Perng, CL. and Wang, CW. (Under submission) Hierarchical deep learning for treatment-oriented prediction of clinically actionable EGFR molecular subtypes from histopathology whole slide images.
