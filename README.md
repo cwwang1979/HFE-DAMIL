@@ -332,7 +332,5 @@ http://creativecommons.org/licenses/by-nc/4.0/
 
 ## Contact
 Prof. Ching-Wei Wang  
-  
+
 cwwang1979@gmail.com  
-  
-National Taiwan University of Science and Technology
